@@ -27,6 +27,8 @@ const securityHeaders = {
 };
 
 // Auth middleware configuration
+const secret = process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || "aetherpay-production-secret-key-32-chars-min";
+
 const authMiddleware = withAuth(
     function middleware(req: NextRequest) {
         // 1. Add Correlation ID
@@ -52,6 +54,7 @@ const authMiddleware = withAuth(
         return response;
     },
     {
+        secret,
         callbacks: {
             authorized: ({ token }) => !!token,
         },
@@ -59,24 +62,29 @@ const authMiddleware = withAuth(
 );
 
 export default async function middleware(req: NextRequest) {
-    const hostname = req.headers.get('host') || '';
-    const cleanHostname = hostname.split(':')[0]; // Remove port if present
+    try {
+        const hostname = req.headers.get('host') || '';
+        const cleanHostname = hostname.split(':')[0]; // Remove port if present
 
-    // 1. Global Domain Redirect (aetherpay.co -> www.aetherpay.co)
-    if (cleanHostname === 'aetherpay.co') {
-        const url = req.nextUrl.clone();
-        url.hostname = 'www.aetherpay.co';
-        url.protocol = 'https';
-        return NextResponse.redirect(url);
+        // 1. Global Domain Redirect (aetherpay.co -> www.aetherpay.co)
+        if (cleanHostname === 'aetherpay.co') {
+            const url = req.nextUrl.clone();
+            url.hostname = 'www.aetherpay.co';
+            url.protocol = 'https';
+            return NextResponse.redirect(url);
+        }
+
+        // 2. Auth & Security Headers (only for dashboard and admin routes)
+        if (req.nextUrl.pathname.startsWith('/dashboard') || req.nextUrl.pathname.startsWith('/admin')) {
+            return (authMiddleware as any)(req);
+        }
+
+        // 3. Default for other routes
+        return NextResponse.next();
+    } catch (err) {
+        console.error("[Middleware] Execution error:", err);
+        return NextResponse.next();
     }
-
-    // 2. Auth & Security Headers (only for dashboard and admin routes)
-    if (req.nextUrl.pathname.startsWith('/dashboard') || req.nextUrl.pathname.startsWith('/admin')) {
-        return (authMiddleware as any)(req);
-    }
-
-    // 3. Default for other routes
-    return NextResponse.next();
 }
 
 export const config = {

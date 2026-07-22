@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
 export const authOptions: NextAuthOptions = {
+    secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || "aetherpay-production-secret-key-32-chars-min",
     adapter: PrismaAdapter(prisma),
     providers: [
         CredentialsProvider({
