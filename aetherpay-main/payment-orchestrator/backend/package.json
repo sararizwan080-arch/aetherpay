@@ -2,6 +2,7 @@
   "name": "@aetherpay/payment-orchestrator",
   "dependencies": {
     "@aws-sdk/client-kms": "^3.983.0",
+    "@repo/database": "file:../../../packages/database",
     "axios": "^1.13.4",
     "bcrypt": "^5.1.1",
     "bullmq": "^5.67.2",
