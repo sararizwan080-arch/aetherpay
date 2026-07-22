@@ -27,7 +27,7 @@
   },
   "scripts": {
     "dev": "ts-node src/server.ts",
-    "start": "node dist/server.js",
+    "start": "npx prisma generate --schema=../../packages/database/prisma/schema.prisma && node dist/server.js",
     "build": "npx prisma generate --schema=../../packages/database/prisma/schema.prisma && tsc",
     "postinstall": "prisma generate --schema=../../packages/database/prisma/schema.prisma",
     "test": "jest",
