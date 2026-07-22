@@ -2,7 +2,7 @@
   "name": "@aetherpay/payment-orchestrator",
   "dependencies": {
     "@aws-sdk/client-kms": "^3.983.0",
-    "@repo/database": "file:../../../packages/database",
+    "@repo/database": "file:../../packages/database",
     "axios": "^1.13.4",
     "bcrypt": "^5.1.1",
     "bullmq": "^5.67.2",
@@ -27,7 +27,7 @@
   "scripts": {
     "dev": "ts-node src/server.ts",
     "start": "node dist/server.js",
-    "build": "tsc",
+    "build": "npm --prefix ../../packages/database run build && tsc",
     "test": "jest",
     "test:coverage": "jest --coverage",
     "test:watch": "jest --watch",

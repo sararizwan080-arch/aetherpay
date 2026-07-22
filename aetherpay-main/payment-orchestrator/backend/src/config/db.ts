@@ -1,14 +1,20 @@
-import prisma from '@repo/database';
+import { PrismaClient } from '@prisma/client';
 
-const legacyPrisma = prisma as typeof prisma & {
-    pSPConnection: typeof prisma.pspConnection;
-    aPILog: typeof prisma.apiLog;
-    pSPHealthMetric: typeof prisma.pspHealthMetric;
-};
+let prismaClient: any;
 
-legacyPrisma.pSPConnection = prisma.pspConnection;
-legacyPrisma.aPILog = prisma.apiLog;
-legacyPrisma.pSPHealthMetric = prisma.pspHealthMetric;
+try {
+    prismaClient = require('@repo/database').default || require('@repo/database');
+} catch (e) {
+    prismaClient = new PrismaClient();
+}
+
+const legacyPrisma = prismaClient as any;
+
+if (prismaClient) {
+    legacyPrisma.pSPConnection = prismaClient.pspConnection;
+    legacyPrisma.aPILog = prismaClient.apiLog;
+    legacyPrisma.pSPHealthMetric = prismaClient.pspHealthMetric;
+}
 
 export { legacyPrisma as prisma };
 export default legacyPrisma;

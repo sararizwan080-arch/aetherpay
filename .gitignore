@@ -3,6 +3,12 @@ node_modules/
 .pnp
 .pnp.js
 
+# Node.js binary distributions (large files)
+node-v*/
+
+# Downloads folder (should never be committed)
+Downloads/
+
 # Build outputs
 dist/
 build/
