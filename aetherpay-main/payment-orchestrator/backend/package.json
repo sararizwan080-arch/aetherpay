@@ -2,6 +2,7 @@
   "name": "@aetherpay/payment-orchestrator",
   "dependencies": {
     "@aws-sdk/client-kms": "^3.983.0",
+    "@prisma/client": "^5.22.0",
     "@repo/database": "file:../../packages/database",
     "axios": "^1.13.4",
     "bcrypt": "^5.1.1",
@@ -28,6 +29,7 @@
     "dev": "ts-node src/server.ts",
     "start": "node dist/server.js",
     "build": "tsc",
+    "postinstall": "prisma generate --schema=../../packages/database/prisma/schema.prisma",
     "test": "jest",
     "test:coverage": "jest --coverage",
     "test:watch": "jest --watch",
