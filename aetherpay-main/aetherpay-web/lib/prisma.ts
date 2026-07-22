@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@repo/database';
 
 declare global {
     var prisma: PrismaClient | undefined;
@@ -12,4 +12,4 @@ if (process.env.NODE_ENV !== 'production') global.prisma = prisma;
 
 export default prisma;
 export { prisma };
-export type { PrismaClient } from '@prisma/client';
+export type { PrismaClient } from '@repo/database';
