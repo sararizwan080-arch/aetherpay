@@ -4,7 +4,7 @@
     "main": "dist/index.js",
     "types": "dist/index.d.ts",
     "scripts": {
-        "build": "prisma generate --schema=prisma/schema.prisma && tsc",
+        "build": "prisma generate --schema=prisma/schema.prisma",
         "db:generate": "prisma generate",
         "db:push": "prisma db push"
     },
