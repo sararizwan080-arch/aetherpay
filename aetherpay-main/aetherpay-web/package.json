@@ -4,10 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run --prefix ../packages/database build && next build",
+    "build": "npx prisma generate --schema=../packages/database/prisma/schema.prisma && next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "npm run --prefix ../packages/database db:generate"
+    "postinstall": "npx prisma generate --schema=../packages/database/prisma/schema.prisma"
   },
   "prisma": {
     "schema": "../packages/database/prisma/schema.prisma"
