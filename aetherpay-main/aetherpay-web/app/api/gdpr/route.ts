@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from "next/server";
 import { GDPRService, DataExportRequest, DataDeletionRequest } from "@/lib/gdpr-service"; // Added imports
 import { getServerSession } from "next-auth";

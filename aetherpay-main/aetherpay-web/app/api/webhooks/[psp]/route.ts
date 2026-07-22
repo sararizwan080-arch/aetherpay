@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { AdapterFactory } from '@/lib/adapters/factory';
 import { updateTransactionFromWebhook, logWebhookEvent, WebhookData } from '@/lib/webhook-processor';
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(
     request: NextRequest,
     { params }: { params: Promise<{ psp: string }> }
