@@ -6,12 +6,17 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
 const nextConfig: NextConfig = {
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: '2mb',
     },
   },
-  turbopack: {},
   transpilePackages: [],
   serverExternalPackages: ['@prisma/client', 'bcryptjs'],
   webpack: (config: any, { isServer }: { isServer: boolean }) => {

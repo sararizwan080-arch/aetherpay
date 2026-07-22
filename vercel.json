@@ -1,4 +1,6 @@
 {
-  "buildCommand": "npm run build",
-  "installCommand": "npm install"
+  "buildCommand": "cd aetherpay-main/aetherpay-web && npm run build",
+  "installCommand": "cd aetherpay-main/aetherpay-web && npm install",
+  "outputDirectory": "aetherpay-main/aetherpay-web/.next",
+  "framework": "nextjs"
 }
