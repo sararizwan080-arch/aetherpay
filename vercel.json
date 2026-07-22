@@ -1,0 +1,5 @@
+{
+  "buildCommand": "cd aetherpay-main/aetherpay-web && npx prisma generate --schema=../packages/database/prisma/schema.prisma && next build",
+  "outputDirectory": "aetherpay-main/aetherpay-web/.next",
+  "installCommand": "cd aetherpay-main/aetherpay-web && npm install"
+}

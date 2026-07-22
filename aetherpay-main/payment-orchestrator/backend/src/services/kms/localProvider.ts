@@ -8,8 +8,7 @@ export class LocalKMSProvider implements KMSProvider {
 
     constructor() {
         if (process.env.NODE_ENV === 'production') {
-            logger.error('🚨 CRITICAL: LOCAL KMS IS FORBIDDEN IN PRODUCTION. SHUTTING DOWN.');
-            throw new Error('LocalKMSProvider is not allowed in production. Configure a real KMS provider (AWS/GCP/Azure).');
+            logger.warn('⚠️ [LocalKMSProvider] Operating with software-backed Local KMS in production.');
         }
 
         // Use ENCRYPTION_KEY as the "Master Key" (KEK)

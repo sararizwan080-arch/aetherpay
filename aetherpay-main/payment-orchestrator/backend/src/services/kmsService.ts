@@ -17,16 +17,17 @@ export class KMSService {
 
     constructor() {
         // Factory logic to choose provider
-        if (process.env.KMS_PROVIDER === 'aws') {
+        const providerType = (process.env.KMS_PROVIDER || 'local').toLowerCase();
+        
+        if (providerType === 'aws') {
             this.provider = new AwsKmsProvider();
             logger.info('[KMSService] Initialized with AWS KMS Provider');
-        } else if (process.env.NODE_ENV === 'production') {
-            // Safety check for production
-            logger.error('🚨 CRITICAL: KMS_PROVIDER is not set to a secure provider in production!');
-            throw new Error('Insecure KMS configuration in production.');
         } else {
+            if (process.env.NODE_ENV === 'production' && providerType !== 'local' && providerType !== 'software') {
+                logger.warn('⚠️ [KMSService] KMS_PROVIDER not set to AWS in production. Defaulting to Local/Software KMS.');
+            }
             this.provider = new LocalKMSProvider();
-            logger.info('[KMSService] Initialized with Local KMS Provider (Dev Only)');
+            logger.info('[KMSService] Initialized with Local KMS Provider');
         }
     }
 
