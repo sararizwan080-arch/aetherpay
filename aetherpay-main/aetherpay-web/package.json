@@ -4,10 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npx prisma generate --schema=../packages/database/prisma/schema.prisma && next build",
+    "build": "npx prisma generate --schema=../packages/database/prisma/schema.prisma && npx prisma generate --schema=../packages/database/prisma/schema.prisma --output=./node_modules/@prisma/client && next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "npx prisma generate --schema=../packages/database/prisma/schema.prisma"
+    "postinstall": "npx prisma generate --schema=../packages/database/prisma/schema.prisma && npx prisma generate --schema=../packages/database/prisma/schema.prisma --output=./node_modules/@prisma/client"
   },
   "prisma": {
     "schema": "../packages/database/prisma/schema.prisma"
