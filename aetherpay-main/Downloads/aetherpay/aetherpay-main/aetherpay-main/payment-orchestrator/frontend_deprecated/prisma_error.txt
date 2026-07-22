@@ -1,0 +1,5 @@
+Prisma schema loaded from prisma\schema.prisma
+Error: 
+EPERM: operation not permitted, unlink 'C:\Users\apandey3\aetherpay\payment-orchestrator\frontend\node_modules\.prisma\client\query_engine-windows.dll.node'
+
+

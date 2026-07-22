@@ -1,0 +1,4 @@
+--- DB DOCTOR ---
+Users: 1, Merchants: 1
+User: jigswanindia@gmail.com, MerchantId: null, linked: false
+PSP Connections: 0

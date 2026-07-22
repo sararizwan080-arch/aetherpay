@@ -1,0 +1,18 @@
+﻿src/__tests__/billing.test.ts(7,1): error TS2582: Cannot find name 'describe'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+src/__tests__/billing.test.ts(8,5): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+src/__tests__/billing.test.ts(9,9): error TS2304: Cannot find name 'expect'.
+src/__tests__/billing.test.ts(12,5): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+src/__tests__/billing.test.ts(13,9): error TS2304: Cannot find name 'expect'.
+src/__tests__/billing.test.ts(16,5): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+src/__tests__/billing.test.ts(17,9): error TS2304: Cannot find name 'expect'.
+src/lib/webhooks.ts(59,13): error TS2322: Type '{ merchantId: string; event: string; payload: any; responseCode: number; responseBody: string; success: boolean; }' is not assignable to type '(Without<WebhookLogCreateInput, WebhookLogUncheckedCreateInput> & WebhookLogUncheckedCreateInput) | (Without<...> & WebhookLogCreateInput)'.
+  Type '{ merchantId: string; event: string; payload: any; responseCode: number; responseBody: string; success: boolean; }' is not assignable to type 'Without<WebhookLogCreateInput, WebhookLogUncheckedCreateInput> & WebhookLogUncheckedCreateInput'.
+    Property 'idempotencyKey' is missing in type '{ merchantId: string; event: string; payload: any; responseCode: number; responseBody: string; success: boolean; }' but required in type 'WebhookLogUncheckedCreateInput'.
+tests/lib/adapters.test.ts(1,54): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+tests/lib/fraud-engine.test.ts(1,54): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+tests/lib/fraud-engine.test.ts(3,24): error TS2307: Cannot find module '@/lib/db' or its corresponding type declarations.
+tests/lib/threeds-service.test.ts(1,54): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+tests/lib/threeds-service.test.ts(3,24): error TS2307: Cannot find module '@/lib/db' or its corresponding type declarations.
+tests/setup.ts(2,20): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+vitest.config.ts(1,30): error TS2307: Cannot find module 'vitest/config' or its corresponding type declarations.
+vitest.config.ts(2,19): error TS2307: Cannot find module '@vitejs/plugin-react' or its corresponding type declarations.

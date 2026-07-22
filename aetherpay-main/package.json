@@ -1,0 +1,15 @@
+{
+  "name": "payment-orchestrator-backend",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "start:example": "ts-node src/server_integration_example.ts"
+  },
+  "devDependencies": {
+    "ts-node": "latest",
+    "typescript": "latest"
+  },
+  "dependencies": {
+    "express": "latest"
+  }
+}

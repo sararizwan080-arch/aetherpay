@@ -1,0 +1,699 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "AETHER Payment Orchestration API",
+        "description": "Enterprise-grade multi-PSP payment orchestration platform with smart routing, fraud prevention, and global coverage.",
+        "version": "1.0.0",
+        "contact": {
+            "name": "AETHER Support",
+            "email": "support@aether.pay",
+            "url": "https://aether.pay/docs"
+        },
+        "license": {
+            "name": "Proprietary",
+            "url": "https://aether.pay/license"
+        }
+    },
+    "servers": [
+        {
+            "url": "https://api.aether.pay/v1",
+            "description": "Production"
+        },
+        {
+            "url": "https://sandbox.aether.pay/v1",
+            "description": "Sandbox"
+        }
+    ],
+    "security": [
+        {
+            "ApiKeyAuth": []
+        }
+    ],
+    "paths": {
+        "/payments": {
+            "post": {
+                "summary": "Create a payment",
+                "operationId": "createPayment",
+                "tags": [
+                    "Payments"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Payment created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Blocked by risk engine",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RiskRejection"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "get": {
+                "summary": "List payments",
+                "operationId": "listPayments",
+                "tags": [
+                    "Payments"
+                ],
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "PENDING",
+                                "COMPLETED",
+                                "FAILED",
+                                "REFUNDED"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of payments",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Payment"
+                                            }
+                                        },
+                                        "total": {
+                                            "type": "integer"
+                                        },
+                                        "hasMore": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/payments/{id}": {
+            "get": {
+                "summary": "Get payment by ID",
+                "operationId": "getPayment",
+                "tags": [
+                    "Payments"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Payment details",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Payment"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Payment not found"
+                    }
+                }
+            }
+        },
+        "/payments/{id}/refund": {
+            "post": {
+                "summary": "Refund a payment",
+                "operationId": "refundPayment",
+                "tags": [
+                    "Payments"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "amount": {
+                                        "type": "number",
+                                        "description": "Partial refund amount"
+                                    },
+                                    "reason": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Refund created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Refund"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/psp-connections": {
+            "get": {
+                "summary": "List PSP connections",
+                "operationId": "listPSPConnections",
+                "tags": [
+                    "PSP"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of PSP connections",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PSPConnection"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "summary": "Create PSP connection",
+                "operationId": "createPSPConnection",
+                "tags": [
+                    "PSP"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PSPConnectionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "PSP connection created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PSPConnection"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/routing-rules": {
+            "get": {
+                "summary": "List routing rules",
+                "operationId": "listRoutingRules",
+                "tags": [
+                    "Routing"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of routing rules"
+                    }
+                }
+            },
+            "post": {
+                "summary": "Create routing rule",
+                "operationId": "createRoutingRule",
+                "tags": [
+                    "Routing"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RoutingRule"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Routing rule created"
+                    }
+                }
+            }
+        },
+        "/fraud/blocklist": {
+            "get": {
+                "summary": "List blocklist entries",
+                "operationId": "listBlocklist",
+                "tags": [
+                    "Fraud"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of blocklist entries"
+                    }
+                }
+            },
+            "post": {
+                "summary": "Add to blocklist",
+                "operationId": "addToBlocklist",
+                "tags": [
+                    "Fraud"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BlocklistEntry"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Entry added to blocklist"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "ApiKeyAuth": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-AETHER-API-KEY"
+            }
+        },
+        "schemas": {
+            "PaymentRequest": {
+                "type": "object",
+                "required": [
+                    "amount",
+                    "currency"
+                ],
+                "properties": {
+                    "amount": {
+                        "type": "number",
+                        "minimum": 0.01
+                    },
+                    "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                    },
+                    "paymentMethod": {
+                        "type": "string",
+                        "enum": [
+                            "CARD",
+                            "SEPA",
+                            "APM",
+                            "APPLE_PAY",
+                            "GOOGLE_PAY"
+                        ]
+                    },
+                    "customerEmail": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "orderId": {
+                        "type": "string"
+                    },
+                    "idempotencyKey": {
+                        "type": "string"
+                    },
+                    "cardData": {
+                        "$ref": "#/components/schemas/CardData"
+                    },
+                    "metadata": {
+                        "type": "object"
+                    }
+                }
+            },
+            "CardData": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string"
+                    },
+                    "expiryMonth": {
+                        "type": "string"
+                    },
+                    "expiryYear": {
+                        "type": "string"
+                    },
+                    "cvc": {
+                        "type": "string"
+                    },
+                    "cardholderName": {
+                        "type": "string"
+                    }
+                }
+            },
+            "PaymentResponse": {
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "transactionId": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "pspReference": {
+                        "type": "string"
+                    },
+                    "nextAction": {
+                        "$ref": "#/components/schemas/NextAction"
+                    }
+                }
+            },
+            "NextAction": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "REDIRECT",
+                            "IFRAME",
+                            "FORM",
+                            "3DS2"
+                        ]
+                    },
+                    "url": {
+                        "type": "string"
+                    },
+                    "method": {
+                        "type": "string",
+                        "enum": [
+                            "GET",
+                            "POST"
+                        ]
+                    }
+                }
+            },
+            "Payment": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "number"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "customerEmail": {
+                        "type": "string"
+                    },
+                    "paymentMethod": {
+                        "type": "string"
+                    },
+                    "cardLast4": {
+                        "type": "string"
+                    },
+                    "cardBrand": {
+                        "type": "string"
+                    },
+                    "fraudScore": {
+                        "type": "integer"
+                    },
+                    "pspReference": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "Refund": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "transactionId": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "number"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "PSPConnection": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "pspType": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "isLive": {
+                        "type": "boolean"
+                    },
+                    "priority": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "PSPConnectionRequest": {
+                "type": "object",
+                "required": [
+                    "pspType",
+                    "name",
+                    "credentials"
+                ],
+                "properties": {
+                    "pspType": {
+                        "type": "string",
+                        "enum": [
+                            "STRIPE",
+                            "ADYEN",
+                            "CHECKOUT",
+                            "EMERCHANTPAY",
+                            "NMI",
+                            "DLOCAL",
+                            "SHIFT4"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "credentials": {
+                        "type": "object"
+                    },
+                    "isLive": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "priority": {
+                        "type": "integer",
+                        "default": 0
+                    }
+                }
+            },
+            "RoutingRule": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "priority": {
+                        "type": "integer"
+                    },
+                    "conditions": {
+                        "type": "array",
+                        "items": {
+                            "type": "object"
+                        }
+                    },
+                    "actions": {
+                        "type": "array",
+                        "items": {
+                            "type": "object"
+                        }
+                    },
+                    "enabled": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "BlocklistEntry": {
+                "type": "object",
+                "required": [
+                    "type",
+                    "value"
+                ],
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "EMAIL",
+                            "IP",
+                            "BIN",
+                            "COUNTRY"
+                        ]
+                    },
+                    "value": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    }
+                }
+            },
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "details": {
+                        "type": "object"
+                    }
+                }
+            },
+            "RiskRejection": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string",
+                        "enum": [
+                            "risk_rejection"
+                        ]
+                    },
+                    "score": {
+                        "type": "integer"
+                    },
+                    "reasons": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Payments",
+            "description": "Payment processing operations"
+        },
+        {
+            "name": "PSP",
+            "description": "Payment service provider management"
+        },
+        {
+            "name": "Routing",
+            "description": "Smart routing configuration"
+        },
+        {
+            "name": "Fraud",
+            "description": "Fraud prevention and blocklists"
+        }
+    ]
+}

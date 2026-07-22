@@ -1,0 +1,343 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// -------------------------------------------------------------
+// CORE IDENTITY & MERCHANTS
+// -------------------------------------------------------------
+
+model Merchant {
+  id          String   @id @default(uuid())
+  name        String
+  email       String   @unique
+  status      String   @default("active") // active, suspended, pending_kyc
+  webhookUrl  String?
+  country     String?
+  industry    String?
+  
+  // Relations
+  apiKeys       APIKey[]
+  pspAccounts   PSPConnection[]
+  transactions  Transaction[]
+  routingRules  RoutingRule[]
+  subscriptions Subscription[]
+  webhooks      WebhookLog[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("merchants")
+}
+
+model APIKey {
+  id          String    @id @default(uuid())
+  keyHash     String    @unique // Hashed version of the key
+  prefix      String    // First 8 chars for display
+  name        String?   // e.g. "Prod Key 1"
+  merchantId  String
+  merchant    Merchant  @relation(fields: [merchantId], references: [id])
+  lastUsedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime?
+
+  @@map("api_keys")
+}
+
+// -------------------------------------------------------------
+// PAYMENT INFRASTRUCTURE (PSP)
+// -------------------------------------------------------------
+
+model PSPConnection {
+  id            String   @id @default(uuid())
+  merchantId    String
+  merchant      Merchant @relation(fields: [merchantId], references: [id])
+  
+  pspType       String   // EMERCHANTPAY, NMI, AUTHORIZENET, STRIPE
+  name          String   // Friendly name e.g. "EmerchantPay High Risk"
+  
+  // Credentials (encrypted at application level before storage)
+  credentials   Json     // { api_key: "...", secret: "...", terminal_id: "..." }
+  
+  isLive        Boolean  @default(false)
+  priority      Int      @default(0) // For simple sorting
+  
+  transactions  Transaction[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("psp_connections")
+}
+
+// -------------------------------------------------------------
+// ROUTING ENGINE
+// -------------------------------------------------------------
+
+model RoutingRule {
+  id          String   @id @default(uuid())
+  merchantId  String
+  merchant    Merchant @relation(fields: [merchantId], references: [id])
+  
+  name        String
+  priority    Int      @default(0) // Higher executes first
+  active      Boolean  @default(true)
+  
+  // Logic: If conditions met -> verify against these rules
+  // Stored as JSON: { type: "amount_gt", value: 1000 }, { type: "currency_eq", value: "USD" }
+  conditions  Json
+  
+  // Action: Route to specific PSP
+  targetPspId String?  
+  action      String   // ROUTE_TO_PSP, BLOCK, REQUIRE_3DS
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("routing_rules")
+}
+
+// -------------------------------------------------------------
+// TRANSACTIONS & FINANCIALS
+// -------------------------------------------------------------
+
+model Transaction {
+  id              String   @id @default(uuid())
+  merchantId      String
+  merchant        Merchant @relation(fields: [merchantId], references: [id])
+  
+  pspConnectionId String?
+  pspConnection   PSPConnection? @relation(fields: [pspConnectionId], references: [id])
+  
+  // Payment Details
+  amount          Decimal  @db.Decimal(10, 2)
+  currency        String   @default("EUR")
+  status          String   // PENDING, COMPLETED, FAILED, REFUNDED, BLOCKED
+  
+  // References
+  orderId         String?  // Merchant's own order ID
+  pspReference    String?  // ID returned by PSP
+  
+  // Payer Info
+  customerEmail   String?
+  customerIP      String?
+  paymentMethod   String   // CARD, SEPA, APM
+  cardLast4       String?
+  cardBrand       String?  // VISA, MASTERCARD
+  
+  // Security
+  is3DSecure      Boolean  @default(false)
+  fraudScore      Int?     // 0-100
+  
+  // Flexible Data
+  metadata        Json?
+  
+  refunds         Refund[]
+  
+  createdAt       DateTime @default(now())
+  processedAt     DateTime?
+  updatedAt       DateTime @updatedAt
+
+  @@map("transactions")
+  @@index([merchantId, status])
+  @@index([createdAt])
+}
+
+model Refund {
+  id            String      @id @default(uuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  
+  amount        Decimal     @db.Decimal(10, 2)
+  reason        String?
+  status        String      // PENDING, COMPLETED, FAILED
+  pspReference  String?
+  
+  createdAt     DateTime    @default(now())
+
+  @@map("refunds")
+}
+
+// -------------------------------------------------------------
+// RECURRING BILLING
+// -------------------------------------------------------------
+
+model Subscription {
+  id          String   @id @default(uuid())
+  merchantId  String
+  merchant    Merchant @relation(fields: [merchantId], references: [id])
+  
+  planName    String
+  amount      Decimal  @db.Decimal(10, 2)
+  currency    String
+  interval    String   // MONTHLY, YEARLY, WEEKLY
+  
+  status      String   // ACTIVE, PAUSED, CANCELLED, PAST_DUE
+  
+  nextBillingDate DateTime
+  
+  customerEmail String
+  paymentToken  String?  // Tokenized card referenced in PSP
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("subscriptions")
+}
+
+// -------------------------------------------------------------
+// LOGGING & AUDIT
+// -------------------------------------------------------------
+
+model WebhookLog {
+  id          String   @id @default(uuid())
+  merchantId  String
+  merchant    Merchant @relation(fields: [merchantId], references: [id])
+  
+  event       String   // payment.success, payment.failed
+  payload     Json
+  
+  responseCode Int
+  responseBody String?
+  
+  attempt     Int      @default(1)
+  success     Boolean
+  
+  createdAt   DateTime @default(now())
+
+  @@map("webhook_logs")
+}
+
+// -------------------------------------------------------------
+// NEXTAUTH.JS MODELS
+// -------------------------------------------------------------
+
+model User {
+  id            String    @id @default(uuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          String    @default(\"merchant\")
+  
+  accounts      Account[]
+  sessions      Session[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map(\"users\")
+}
+
+model Account {
+  id                String  @id @default(uuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map(\"accounts\")
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map(\"sessions\")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map(\"verification_tokens\")
+}
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// -------------------------------------------------------------
+// NEXTAUTH.JS MODELS
+// -------------------------------------------------------------
+
+model User {
+  id            String    @id @default(uuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          String    @default("merchant")
+  
+  accounts      Account[]
+  sessions      Session[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(uuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}

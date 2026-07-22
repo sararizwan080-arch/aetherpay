@@ -1,0 +1,183 @@
+../../packages/database/index.ts(1,10): error TS2305: Module '"@prisma/client"' has no exported member 'PrismaClient'.
+src/adapters/AetherPayAdapter.ts(54,39): error TS2345: Argument of type '{}' is not assignable to parameter of type 'BinaryLike | KeyObject'.
+src/adapters/AetherPayAdapter.ts(100,61): error TS2345: Argument of type '{}' is not assignable to parameter of type 'string'.
+src/adapters/PayPalAdapter.ts(43,21): error TS2345: Argument of type '{}' is not assignable to parameter of type 'string'.
+src/config/db.ts(1,20): error TS6059: File 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/packages/database/index.ts' is not under 'rootDir' 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src'. 'rootDir' is expected to contain all source files.
+  The file is in the program because:
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/config/db.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/routingService.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/routingEngine.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/routingRuleService.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/platformPspService.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/metricsCollector.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/payment/PSPExecutor.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/payment/PaymentOrchestrator.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/payment/PaymentOrchestrator.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/payment/Pipeline.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/payment/stages/RiskStage.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/payment/stages/RoutingStage.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/payment/stages/DecisionStage.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/payment/stages/ThreeDSStage.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/payment/stages/ExecutionStage.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/payment/stages/FinalizationStage.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/payment-link.service.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/reconciliationService.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/disputeService.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/checkoutService.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/check_merchant.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/seed_dlocal.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/seed_new_psps.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/seed_paypal.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/scripts/verify-hidden-psp.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/accountingService.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/apmService.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/services/dashboardApiService.ts'
+    Imported via '@repo/database' from file 'C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/src/types/transaction.types.ts'
+src/infrastructure/Queue.ts(22,56): error TS2345: Argument of type '{ connection: IORedis; }' is not assignable to parameter of type 'QueueOptions'.
+  Types of property 'connection' are incompatible.
+    Type 'Redis' is not assignable to type 'ConnectionOptions'.
+      Type 'Redis' is not assignable to type 'ClusterOptions | Redis | IRedisClient | Cluster'.
+        Type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/ioredis/built/Redis").default' is not assignable to type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/bullmq/node_modules/ioredis/built/Redis").default'.
+          Types of property 'options' are incompatible.
+            Type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/ioredis/built/redis/RedisOptions").RedisOptions' is not assignable to type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/bullmq/node_modules/ioredis/built/redis/RedisOptions").RedisOptions'.
+              Type 'RedisOptions' is not assignable to type 'CommonRedisOptions'.
+                Types of property 'Connector' are incompatible.
+                  Type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/ioredis/built/connectors/ConnectorConstructor").default | undefined' is not assignable to type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/bullmq/node_modules/ioredis/built/connectors/ConnectorConstructor").default | undefined'.
+                    Type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/ioredis/built/connectors/ConnectorConstructor").default' is not assignable to type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/bullmq/node_modules/ioredis/built/connectors/ConnectorConstructor").default'.
+                      Type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/ioredis/built/connectors/AbstractConnector").default' is not assignable to type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/bullmq/node_modules/ioredis/built/connectors/AbstractConnector").default'.
+                        Property 'connecting' is protected but type 'AbstractConnector' is not a class derived from 'AbstractConnector'.
+src/infrastructure/Queue.ts(32,8): error TS2345: Argument of type '{ connection: IORedis; }' is not assignable to parameter of type 'WorkerOptions'.
+  Types of property 'connection' are incompatible.
+    Type 'Redis' is not assignable to type 'ConnectionOptions'.
+      Type 'Redis' is not assignable to type 'ClusterOptions | Redis | IRedisClient | Cluster'.
+        Type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/ioredis/built/Redis").default' is not assignable to type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/bullmq/node_modules/ioredis/built/Redis").default'.
+          Types of property 'options' are incompatible.
+            Type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/ioredis/built/redis/RedisOptions").RedisOptions' is not assignable to type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/bullmq/node_modules/ioredis/built/redis/RedisOptions").RedisOptions'.
+              Type 'RedisOptions' is not assignable to type 'CommonRedisOptions'.
+                Types of property 'Connector' are incompatible.
+                  Type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/ioredis/built/connectors/ConnectorConstructor").default | undefined' is not assignable to type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/bullmq/node_modules/ioredis/built/connectors/ConnectorConstructor").default | undefined'.
+                    Type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/ioredis/built/connectors/ConnectorConstructor").default' is not assignable to type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/bullmq/node_modules/ioredis/built/connectors/ConnectorConstructor").default'.
+                      Type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/ioredis/built/connectors/AbstractConnector").default' is not assignable to type 'import("C:/Users/apandey3/Downloads/aetherpay-main/aetherpay-main/payment-orchestrator/backend/payment-orchestrator/backend/node_modules/bullmq/node_modules/ioredis/built/connectors/AbstractConnector").default'.
+                        Property 'connecting' is protected but type 'AbstractConnector' is not a class derived from 'AbstractConnector'.
+src/middleware/auth.ts(11,17): error TS2307: Cannot find module 'jsonwebtoken' or its corresponding type declarations.
+src/middleware/auth.ts(38,56): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/middleware/auth.ts(38,61): error TS7006: Parameter 'user' implicitly has an 'any' type.
+src/middleware/rateLimiter.ts(18,9): error TS2578: Unused '@ts-expect-error' directive.
+src/middleware/rateLimiter.ts(43,9): error TS2578: Unused '@ts-expect-error' directive.
+src/middleware/rateLimiter.ts(69,9): error TS2578: Unused '@ts-expect-error' directive.
+src/middleware/rateLimiter.ts(80,9): error TS2578: Unused '@ts-expect-error' directive.
+src/middleware/validation.ts(11,10): error TS2724: '"zod"' has no exported member named 'AnyZodObject'. Did you mean 'ZodObject'?
+src/routes/admin.routes.ts(137,46): error TS7006: Parameter 't' implicitly has an 'any' type.
+src/routes/admin.routes.ts(143,41): error TS7006: Parameter 't' implicitly has an 'any' type.
+src/routes/admin.routes.ts(144,49): error TS7006: Parameter 'd' implicitly has an 'any' type.
+src/routes/aetherpay.routes.ts(107,70): error TS2345: Argument of type 'string | string[]' is not assignable to parameter of type 'string'.
+  Type 'string[]' is not assignable to type 'string'.
+src/routes/checkout.routes.ts(32,58): error TS2345: Argument of type 'string | string[]' is not assignable to parameter of type 'string'.
+  Type 'string[]' is not assignable to type 'string'.
+src/routes/vault.routes.ts(16,54): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/vault.routes.ts(35,52): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/schemas/app.schema.ts(27,21): error TS2554: Expected 2-3 arguments, but got 1.
+src/scripts/verify-hidden-psp.ts(2,10): error TS2614: Module '"@repo/database"' has no exported member 'PrismaClient'. Did you mean to use 'import PrismaClient from "@repo/database"' instead?
+src/scripts/verify-hidden-psp.ts(2,24): error TS2614: Module '"@repo/database"' has no exported member 'PayoutMethod'. Did you mean to use 'import PayoutMethod from "@repo/database"' instead?
+src/scripts/verify-hidden-psp.ts(2,38): error TS2614: Module '"@repo/database"' has no exported member 'PspVisibility'. Did you mean to use 'import PspVisibility from "@repo/database"' instead?
+src/seed_dlocal.ts(1,10): error TS2614: Module '"@repo/database"' has no exported member 'PrismaClient'. Did you mean to use 'import PrismaClient from "@repo/database"' instead?
+src/seed_new_psps.ts(1,10): error TS2614: Module '"@repo/database"' has no exported member 'PrismaClient'. Did you mean to use 'import PrismaClient from "@repo/database"' instead?
+src/seed_paypal.ts(1,10): error TS2614: Module '"@repo/database"' has no exported member 'PrismaClient'. Did you mean to use 'import PrismaClient from "@repo/database"' instead?
+src/services/__tests__/encryptionService.test.ts(12,54): error TS2345: Argument of type '{ plaintext: Buffer<ArrayBuffer>; ciphertext: Buffer<ArrayBuffer>; keyId: string; }' is not assignable to parameter of type 'never'.
+src/services/__tests__/encryptionService.test.ts(17,46): error TS2345: Argument of type 'Buffer<ArrayBuffer>' is not assignable to parameter of type 'never'.
+src/services/__tests__/transactionService.test.ts(54,61): error TS2345: Argument of type '{ id: string; merchantId: string; amount: string; currency: string; status: string; createdAt: Date; metadata: {}; pspConnection: { id: string; pspType: string; credentials: string; }; }' is not assignable to parameter of type 'never'.
+src/services/__tests__/transactionService.test.ts(57,59): error TS2345: Argument of type 'never[]' is not assignable to parameter of type 'never'.
+src/services/__tests__/transactionService.test.ts(58,57): error TS2345: Argument of type '{ id: string; transactionId: string; amount: string; status: string; createdAt: Date; pspReference: string; reason: string; }' is not assignable to parameter of type 'never'.
+src/services/__tests__/transactionService.test.ts(67,42): error TS2345: Argument of type '"decrypted-creds"' is not assignable to parameter of type 'never'.
+src/services/__tests__/transactionService.test.ts(71,53): error TS2345: Argument of type '{ apiKey: string; }' is not assignable to parameter of type 'never'.
+src/services/__tests__/transactionService.test.ts(77,49): error TS2345: Argument of type '{ success: boolean; status: string; reference: string; }' is not assignable to parameter of type 'never'.
+src/services/__tests__/transactionService.test.ts(109,76): error TS2345: Argument of type 'null' is not assignable to parameter of type 'never'.
+src/services/__tests__/transactionService.test.ts(121,76): error TS2345: Argument of type '{ id: string; merchantId: string; amount: string; currency: string; status: string; createdAt: Date; metadata: {}; pspConnection: { id: string; pspType: string; credentials: string; }; }' is not assignable to parameter of type 'never'.
+src/services/__tests__/transactionService.test.ts(122,69): error TS2345: Argument of type 'never[]' is not assignable to parameter of type 'never'.
+src/services/__tests__/transactionService.test.ts(134,76): error TS2345: Argument of type '{ id: string; merchantId: string; amount: string; currency: string; status: string; createdAt: Date; metadata: {}; pspConnection: { id: string; pspType: string; credentials: string; }; }' is not assignable to parameter of type 'never'.
+src/services/__tests__/transactionService.test.ts(136,63): error TS2345: Argument of type '{ amount: string; }[]' is not assignable to parameter of type 'never'.
+src/services/__tests__/transactionService.test.ts(155,76): error TS2345: Argument of type '{ id: string; merchantId: string; amount: string; currency: string; status: string; createdAt: Date; metadata: {}; pspConnection: { id: string; pspType: string; credentials: string; }; }' is not assignable to parameter of type 'never'.
+src/services/__tests__/transactionService.test.ts(167,76): error TS2345: Argument of type 'null' is not assignable to parameter of type 'never'.
+src/services/accountingService.ts(15,10): error TS2614: Module '"@repo/database"' has no exported member 'PrismaClient'. Did you mean to use 'import PrismaClient from "@repo/database"' instead?
+src/services/accountingService.ts(15,24): error TS2614: Module '"@repo/database"' has no exported member 'Transaction'. Did you mean to use 'import Transaction from "@repo/database"' instead?
+src/services/apmService.ts(15,10): error TS2614: Module '"@repo/database"' has no exported member 'PrismaClient'. Did you mean to use 'import PrismaClient from "@repo/database"' instead?
+src/services/authService.ts(10,17): error TS2307: Cannot find module 'jsonwebtoken' or its corresponding type declarations.
+src/services/authService.ts(11,20): error TS2307: Cannot find module 'bcrypt' or its corresponding type declarations.
+src/services/checkoutService.ts(12,10): error TS2614: Module '"@repo/database"' has no exported member 'PrismaClient'. Did you mean to use 'import PrismaClient from "@repo/database"' instead?
+src/services/checkoutService.ts(12,24): error TS2614: Module '"@repo/database"' has no exported member 'Prisma'. Did you mean to use 'import Prisma from "@repo/database"' instead?
+src/services/dashboardApiService.ts(12,10): error TS2614: Module '"@repo/database"' has no exported member 'PrismaClient'. Did you mean to use 'import PrismaClient from "@repo/database"' instead?
+src/services/dashboardApiService.ts(12,24): error TS2614: Module '"@repo/database"' has no exported member 'Prisma'. Did you mean to use 'import Prisma from "@repo/database"' instead?
+src/services/dashboardApiService.ts(142,26): error TS7006: Parameter 'r' implicitly has an 'any' type.
+src/services/dashboardApiService.ts(341,28): error TS7006: Parameter 'r' implicitly has an 'any' type.
+src/services/disputeService.ts(17,10): error TS2614: Module '"@repo/database"' has no exported member 'PrismaClient'. Did you mean to use 'import PrismaClient from "@repo/database"' instead?
+src/services/disputeService.ts(17,24): error TS2614: Module '"@repo/database"' has no exported member 'Dispute'. Did you mean to use 'import Dispute from "@repo/database"' instead?
+src/services/disputeService.ts(17,33): error TS2614: Module '"@repo/database"' has no exported member 'Transaction'. Did you mean to use 'import Transaction from "@repo/database"' instead?
+src/services/disputeService.ts(17,46): error TS2614: Module '"@repo/database"' has no exported member 'Merchant'. Did you mean to use 'import Merchant from "@repo/database"' instead?
+src/services/disputeService.ts(17,56): error TS2614: Module '"@repo/database"' has no exported member 'PaymentLink'. Did you mean to use 'import PaymentLink from "@repo/database"' instead?
+src/services/disputeService.ts(17,69): error TS2614: Module '"@repo/database"' has no exported member 'Prisma'. Did you mean to use 'import Prisma from "@repo/database"' instead?
+src/services/disputeService.ts(359,25): error TS2551: Property 'merchantId' does not exist on type 'DisputeWithRelations'. Did you mean 'merchant'?
+src/services/disputeService.ts(363,45): error TS2551: Property 'merchantId' does not exist on type 'DisputeWithRelations'. Did you mean 'merchant'?
+src/services/disputeService.ts(370,47): error TS2339: Property 'status' does not exist on type 'DisputeWithRelations'.
+src/services/disputeService.ts(371,102): error TS2339: Property 'status' does not exist on type 'DisputeWithRelations'.
+src/services/metricsCollector.ts(1,10): error TS2614: Module '"@repo/database"' has no exported member 'PrismaClient'. Did you mean to use 'import PrismaClient from "@repo/database"' instead?
+src/services/networkTokenizationService.ts(774,24): error TS7006: Parameter 't' implicitly has an 'any' type.
+src/services/payment-link.service.ts(1,10): error TS2614: Module '"@repo/database"' has no exported member 'PrismaClient'. Did you mean to use 'import PrismaClient from "@repo/database"' instead?
+src/services/payment/__tests__/PaymentOrchestrator.test.ts(12,44): error TS2345: Argument of type '{ action: string; score: number; signals: never[]; }' is not assignable to parameter of type 'never'.
+src/services/payment/__tests__/PaymentOrchestrator.test.ts(19,44): error TS2345: Argument of type '{ action: string; score: number; signals: never[]; }' is not assignable to parameter of type 'never'.
+src/services/payment/__tests__/PaymentOrchestrator.test.ts(29,55): error TS2345: Argument of type 'never[]' is not assignable to parameter of type 'never'.
+src/services/payment/__tests__/PaymentOrchestrator.test.ts(35,55): error TS2345: Argument of type '{ pspType: string; connectionId: string; score: number; }[]' is not assignable to parameter of type 'never'.
+src/services/payment/__tests__/PaymentOrchestrator.test.ts(44,46): error TS2345: Argument of type '{ success: boolean; reference: string; status: string; }' is not assignable to parameter of type 'never'.
+src/services/payment/__tests__/PaymentOrchestrator.test.ts(76,53): error TS2345: Argument of type '{ id: string; name: string; surchargeEnabled: boolean; pspAccounts: { id: string; pspType: string; credentials: {}; }[]; }' is not assignable to parameter of type 'never'.
+src/services/payment/__tests__/PaymentOrchestrator.test.ts(79,49): error TS2345: Argument of type '{ id: string; merchantId: string; amount: number; currency: string; status: string; createdAt: Date; metadata: {}; }' is not assignable to parameter of type 'never'.
+src/services/payment/__tests__/PaymentOrchestrator.test.ts(80,49): error TS2345: Argument of type '{ status: string; id: string; merchantId: string; amount: number; currency: string; createdAt: Date; metadata: {}; }' is not assignable to parameter of type 'never'.
+src/services/payment/__tests__/PaymentOrchestrator.test.ts(107,55): error TS2345: Argument of type '{ merchantId: string; amount: number; currency: string; customerEmail: string; paymentMethod: string; cardLast4: string; cardBrand: string; }' is not assignable to parameter of type '{ amount: number; currency: string; paymentMethod: "CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"; merchantId?: string | undefined; customerEmail?: string | undefined; ... 6 more ...; cardDetails?: { ...; } | undefined; } & { ...; }'.
+  Type '{ merchantId: string; amount: number; currency: string; customerEmail: string; paymentMethod: string; cardLast4: string; cardBrand: string; }' is not assignable to type '{ amount: number; currency: string; paymentMethod: "CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"; merchantId?: string | undefined; customerEmail?: string | undefined; ... 6 more ...; cardDetails?: { ...; } | undefined; }'.
+    Types of property 'paymentMethod' are incompatible.
+      Type 'string' is not assignable to type '"CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"'.
+src/services/payment/__tests__/PaymentOrchestrator.test.ts(117,47): error TS2345: Argument of type '{ merchantId: string; amount: number; currency: string; customerEmail: string; paymentMethod: string; cardLast4: string; cardBrand: string; }' is not assignable to parameter of type '{ amount: number; currency: string; paymentMethod: "CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"; merchantId?: string | undefined; customerEmail?: string | undefined; ... 6 more ...; cardDetails?: { ...; } | undefined; } & { ...; }'.
+  Type '{ merchantId: string; amount: number; currency: string; customerEmail: string; paymentMethod: string; cardLast4: string; cardBrand: string; }' is not assignable to type '{ amount: number; currency: string; paymentMethod: "CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"; merchantId?: string | undefined; customerEmail?: string | undefined; ... 6 more ...; cardDetails?: { ...; } | undefined; }'.
+    Types of property 'paymentMethod' are incompatible.
+      Type 'string' is not assignable to type '"CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"'.
+src/services/payment/__tests__/PaymentOrchestrator.test.ts(131,40): error TS2345: Argument of type '{ merchantId: string; amount: number; currency: string; customerEmail: string; paymentMethod: string; cardLast4: string; cardBrand: string; }' is not assignable to parameter of type '{ amount: number; currency: string; paymentMethod: "CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"; merchantId?: string | undefined; customerEmail?: string | undefined; ... 6 more ...; cardDetails?: { ...; } | undefined; } & { ...; }'.
+  Type '{ merchantId: string; amount: number; currency: string; customerEmail: string; paymentMethod: string; cardLast4: string; cardBrand: string; }' is not assignable to type '{ amount: number; currency: string; paymentMethod: "CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"; merchantId?: string | undefined; customerEmail?: string | undefined; ... 6 more ...; cardDetails?: { ...; } | undefined; }'.
+    Types of property 'paymentMethod' are incompatible.
+      Type 'string' is not assignable to type '"CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"'.
+src/services/payment/__tests__/PaymentOrchestrator.test.ts(152,55): error TS2345: Argument of type '{ merchantId: string; amount: number; currency: string; customerEmail: string; paymentMethod: string; cardLast4: string; cardBrand: string; }' is not assignable to parameter of type '{ amount: number; currency: string; paymentMethod: "CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"; merchantId?: string | undefined; customerEmail?: string | undefined; ... 6 more ...; cardDetails?: { ...; } | undefined; } & { ...; }'.
+  Type '{ merchantId: string; amount: number; currency: string; customerEmail: string; paymentMethod: string; cardLast4: string; cardBrand: string; }' is not assignable to type '{ amount: number; currency: string; paymentMethod: "CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"; merchantId?: string | undefined; customerEmail?: string | undefined; ... 6 more ...; cardDetails?: { ...; } | undefined; }'.
+    Types of property 'paymentMethod' are incompatible.
+      Type 'string' is not assignable to type '"CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"'.
+src/services/payment/__tests__/PaymentOrchestrator.test.ts(161,44): error TS2345: Argument of type 'Error' is not assignable to parameter of type 'never'.
+src/services/payment/__tests__/PaymentOrchestrator.test.ts(162,44): error TS2345: Argument of type '{ success: boolean; reference: string; status: string; }' is not assignable to parameter of type 'never'.
+src/services/payment/__tests__/PaymentOrchestrator.test.ts(170,55): error TS2345: Argument of type '{ merchantId: string; amount: number; currency: string; customerEmail: string; paymentMethod: string; cardLast4: string; cardBrand: string; }' is not assignable to parameter of type '{ amount: number; currency: string; paymentMethod: "CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"; merchantId?: string | undefined; customerEmail?: string | undefined; ... 6 more ...; cardDetails?: { ...; } | undefined; } & { ...; }'.
+  Type '{ merchantId: string; amount: number; currency: string; customerEmail: string; paymentMethod: string; cardLast4: string; cardBrand: string; }' is not assignable to type '{ amount: number; currency: string; paymentMethod: "CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"; merchantId?: string | undefined; customerEmail?: string | undefined; ... 6 more ...; cardDetails?: { ...; } | undefined; }'.
+    Types of property 'paymentMethod' are incompatible.
+      Type 'string' is not assignable to type '"CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"'.
+src/services/payment/__tests__/PaymentOrchestrator.test.ts(197,47): error TS2345: Argument of type '{ merchantId: string; amount: number; currency: string; customerEmail: string; paymentMethod: string; cardLast4: string; cardBrand: string; }' is not assignable to parameter of type '{ amount: number; currency: string; paymentMethod: "CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"; merchantId?: string | undefined; customerEmail?: string | undefined; ... 6 more ...; cardDetails?: { ...; } | undefined; } & { ...; }'.
+  Type '{ merchantId: string; amount: number; currency: string; customerEmail: string; paymentMethod: string; cardLast4: string; cardBrand: string; }' is not assignable to type '{ amount: number; currency: string; paymentMethod: "CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"; merchantId?: string | undefined; customerEmail?: string | undefined; ... 6 more ...; cardDetails?: { ...; } | undefined; }'.
+    Types of property 'paymentMethod' are incompatible.
+      Type 'string' is not assignable to type '"CARD" | "ACH" | "SEPA" | "CRYPTO" | "APPLE_PAY" | "GOOGLE_PAY"'.
+src/services/payment/DLocalAdapter.ts(36,31): error TS2345: Argument of type '{}' is not assignable to parameter of type 'string'.
+src/services/payment/PaymentOrchestrator.ts(2,10): error TS2614: Module '"@repo/database"' has no exported member 'Prisma'. Did you mean to use 'import Prisma from "@repo/database"' instead?
+src/services/payment/Pipeline.ts(5,31): error TS2307: Cannot find module '../../threeDSOrchestrator' or its corresponding type declarations.
+src/services/payment/PSPExecutor.ts(4,10): error TS2614: Module '"@repo/database"' has no exported member 'Prisma'. Did you mean to use 'import Prisma from "@repo/database"' instead?
+src/services/payoutService.ts(207,34): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/services/platformPspService.ts(12,10): error TS2614: Module '"@repo/database"' has no exported member 'PspVisibility'. Did you mean to use 'import PspVisibility from "@repo/database"' instead?
+src/services/platformPspService.ts(12,25): error TS2614: Module '"@repo/database"' has no exported member 'PayoutMethod'. Did you mean to use 'import PayoutMethod from "@repo/database"' instead?
+src/services/platformPspService.ts(114,28): error TS7006: Parameter 'psp' implicitly has an 'any' type.
+src/services/reconciliationService.ts(1,10): error TS2614: Module '"@repo/database"' has no exported member 'PrismaClient'. Did you mean to use 'import PrismaClient from "@repo/database"' instead?
+src/services/reconciliationService.ts(52,50): error TS7006: Parameter 'acc' implicitly has an 'any' type.
+src/services/reconciliationService.ts(52,55): error TS7006: Parameter 't' implicitly has an 'any' type.
+src/services/reconciliationService.ts(69,48): error TS7006: Parameter 't' implicitly has an 'any' type.
+src/services/reconciliationService.ts(132,47): error TS7006: Parameter 'f' implicitly has an 'any' type.
+src/services/routingEngine.ts(12,10): error TS2614: Module '"@repo/database"' has no exported member 'PrismaClient'. Did you mean to use 'import PrismaClient from "@repo/database"' instead?
+src/services/routingEngine.ts(12,24): error TS2614: Module '"@repo/database"' has no exported member 'Transaction'. Did you mean to use 'import Transaction from "@repo/database"' instead?
+src/services/routingEngine.ts(12,37): error TS2614: Module '"@repo/database"' has no exported member 'RoutingRule'. Did you mean to use 'import RoutingRule from "@repo/database"' instead?
+src/services/routingEngine.ts(12,50): error TS2614: Module '"@repo/database"' has no exported member 'PayoutMethod'. Did you mean to use 'import PayoutMethod from "@repo/database"' instead?
+src/services/routingEngine.ts(113,48): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/services/routingRuleService.ts(8,10): error TS2614: Module '"@repo/database"' has no exported member 'RoutingRule'. Did you mean to use 'import RoutingRule from "@repo/database"' instead?
+src/services/routingRuleService.ts(8,23): error TS2614: Module '"@repo/database"' has no exported member 'Prisma'. Did you mean to use 'import Prisma from "@repo/database"' instead?
+src/services/routingService.ts(1,10): error TS2614: Module '"@repo/database"' has no exported member 'PrismaClient'. Did you mean to use 'import PrismaClient from "@repo/database"' instead?
+src/types/transaction.types.ts(9,10): error TS2614: Module '"@repo/database"' has no exported member 'Transaction'. Did you mean to use 'import Transaction from "@repo/database"' instead?
+src/types/transaction.types.ts(9,23): error TS2614: Module '"@repo/database"' has no exported member 'Prisma'. Did you mean to use 'import Prisma from "@repo/database"' instead?

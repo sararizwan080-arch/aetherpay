@@ -1,0 +1,987 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// -------------------------------------------------------------
+// CORE IDENTITY & MERCHANTS
+// -------------------------------------------------------------
+
+model Merchant {
+  id          String   @id @default(uuid())
+  name        String
+  email       String   @unique
+  status      String   @default("active") // active, suspended, pending_kyc
+  plan        String   @default("STARTER") // STARTER, PRO, ENTERPRISE
+  
+  // Branding (Session 20: White-Label)
+  brandName     String?
+  logoUrl       String?
+  primaryColor  String?  @default("#6366f1") // Indigo-500 default
+  accentColor   String?  @default("#f59e0b") // Amber-500 default
+  customDomain  String?  @unique
+
+  webhookUrl     String?
+  webhookSecret  String?
+  country        String?
+  industry    String?
+  routingPreference String   @default("RATES") // RATES or SPEED
+
+  // Flexible Fee Strategy (Surcharge Engine)
+  surchargeEnabled Boolean  @default(false)
+  surchargeFlat    Decimal  @default(0.00) @db.Decimal(20, 8)
+  surchargePercent Decimal  @default(0.00) @db.Decimal(20, 8)
+  
+  // Currency Configuration
+  currencyConfig   Json?
+  
+  // Relations
+  apiKeys       APIKey[]
+  pspAccounts   PSPConnection[]
+  transactions  Transaction[]
+  routingRules  RoutingRule[]
+  subscriptions Subscription[]
+  webhooks      WebhookLog[]
+  users         User[]
+  paymentTokens PaymentToken[]
+  paymentLinks  PaymentLink[]
+  
+  // Phase 3: Reconciliation
+  bankFeeds     BankFeed[]
+  settlements   SettlementBatch[]
+  disputes      Dispute[]
+  
+  // Billing & Wallet (The "Gas" Model)
+  billingModel  BillingModel @default(PREPAID)
+  creditBalance Decimal      @default(0.00) @db.Decimal(20, 8)
+  costPerTxn    Decimal      @default(0.10) @db.Decimal(20, 8) // Price per tx
+  walletLogs    WalletLog[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("merchants")
+}
+
+enum BillingModel {
+  PREPAID
+  POSTPAID
+}
+model APIKey {
+  id          String    @id @default(uuid())
+  keyHash     String    @unique // Hashed version of the key
+  prefix      String    // First 8 chars for display
+  name        String?   // e.g. "Prod Key 1"
+  merchantId  String
+  merchant    Merchant  @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  lastUsedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime?
+
+  @@map("api_keys")
+}
+
+// -------------------------------------------------------------
+// PAYMENT INFRASTRUCTURE (PSP)
+// -------------------------------------------------------------
+
+model PSPConnection {
+  id            String   @id @default(uuid())
+  merchantId    String
+  merchant      Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  
+  pspType       String   // EMERCHANTPAY, NMI, AUTHORIZENET, STRIPE
+  name          String   // Friendly name e.g. "EmerchantPay High Risk"
+  
+  // Credentials (encrypted at application level before storage)
+  credentials   Json     // { api_key: "...", secret: "...", terminal_id: "..." }
+  
+  isLive        Boolean  @default(false)
+  priority      Int      @default(0) // For simple sorting
+  
+  transactions  Transaction[]
+  settlements   SettlementBatch[]
+  
+  metrics       Metric[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("psp_connections")
+}
+
+// ML-Powered Routing Metrics
+model Metric {
+  id              String        @id @default(uuid())
+  pspConnectionId String
+  pspConnection   PSPConnection @relation(fields: [pspConnectionId], references: [id], onDelete: Cascade)
+  
+  type            String        // SUCCESS, LATENCY, FAILURE, DECLINE
+  value           Float         // Metric value (e.g., 0.95 for 95% success rate)
+  timestamp       DateTime      @default(now())
+  
+  // Context for granular analysis
+  cardBin         String?
+  country         String?
+  amountRange     String?       // "0-100", "100-1000", "1000+"
+  
+  @@index([pspConnectionId, timestamp])
+  @@index([type, timestamp])
+  @@index([cardBin, country])
+  @@map("metrics")
+}
+
+// RoutingRule moved to VISUAL ROUTING RULES section below with enhanced fields
+
+// -------------------------------------------------------------
+// TRANSACTIONS & FINANCIALS
+// -------------------------------------------------------------
+
+model Transaction {
+  id              String   @id @default(uuid())
+  merchantId      String
+  merchant        Merchant @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  
+  pspConnectionId String?
+  pspConnection   PSPConnection? @relation(fields: [pspConnectionId], references: [id], onDelete: SetNull)
+  
+  // Payment Details
+  amount          Decimal  @db.Decimal(20, 8)
+  currency        String   @default("EUR")
+  status          String   // PENDING, AUTHORIZING, COMPLETED, FAILED, REFUNDED, BLOCKED
+  
+  // Reliability Layer
+  idempotencyKey  String?  @unique
+  
+  // References
+  orderId         String?  // Merchant's own order ID
+  pspReference    String?  // ID returned by PSP
+  
+  // Payer Info
+  customerEmail   String?
+  customerIP      String?
+  paymentMethod   String   // CARD, SEPA, APM
+  cardLast4       String?
+  cardBrand       String?  // VISA, MASTERCARD
+  serviceFee      Decimal? @db.Decimal(20, 8)
+  
+  // Security
+  is3DSecure      Boolean  @default(false)
+  fraudScore      Int?     // 0-100
+  
+  // Flexible Data
+  metadata        Json?
+  
+  // Relations
+  refunds         Refund[]
+  paymentLinkId   String?
+  paymentLink     PaymentLink?   @relation(fields: [paymentLinkId], references: [id])
+  dispute         Dispute?
+  
+  createdAt       DateTime @default(now())
+  processedAt     DateTime?
+  updatedAt       DateTime @updatedAt
+
+  @@map("transactions")
+  @@index([merchantId, orderId]) // NEW: High-performance lookup
+  @@index([merchantId, status])
+  @@index([merchantId, createdAt])
+  @@index([status, processedAt])
+  @@index([customerEmail])
+  @@index([pspConnectionId, status])
+  @@index([createdAt])
+  @@index([idempotencyKey])
+}
+
+model Refund {
+  id            String      @id @default(uuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  
+  amount        Decimal     @db.Decimal(20, 8)
+  reason        String?
+  status        String      // PENDING, COMPLETED, FAILED
+  pspReference  String?
+  
+  createdAt     DateTime    @default(now())
+
+  @@map("refunds")
+  @@index([transactionId])
+}
+
+model Dispute {
+  id            String      @id @default(uuid())
+  merchantId    String
+  merchant      Merchant    @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  
+  transactionId String      @unique
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  
+  amount        Decimal     @db.Decimal(20, 8)
+  currency      String
+  
+  reasonCode    String?     // e.g. "10.4", "4837"
+  reasonText    String?     // "Fraud: Card Absent"
+  status        String      // OPEN, WON, LOST, EVIDENCE_SUBMITTED, EXPIRED
+  
+  evidenceDueBy DateTime?
+  
+  // Auto-Evidence Data
+  evidencePackage Json?     // The generated proof
+  
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@map("disputes")
+  @@index([merchantId, status])
+  @@index([transactionId])
+}
+
+// -------------------------------------------------------------
+// RECONCILIATION ENGINE (Phase 3)
+// -------------------------------------------------------------
+
+model SettlementBatch {
+  id            String   @id @default(uuid())
+  merchantId    String
+  merchant      Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  
+  pspConnectionId String
+  pspConnection   PSPConnection @relation(fields: [pspConnectionId], references: [id])
+  
+  reference     String   // Payout ID from PSP (e.g. po_12345)
+  currency      String
+  amount        Decimal  @db.Decimal(20, 8) // Net amount deposited
+  fee           Decimal  @db.Decimal(20, 8) // PSP fees deducted
+  
+  status        String   // PENDING, MATCHED, PARTIAL_MATCH, ERROR
+  
+  date          DateTime // Date of settlement
+  
+  transactions  String[] // Array of transaction IDs included (simulated linkage)
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("settlement_batches")
+  @@index([merchantId, status])
+  @@index([reference])
+}
+
+model BankFeed {
+  id            String   @id @default(uuid())
+  merchantId    String
+  merchant      Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  
+  bankName      String   // e.g. "Chase", "Revolut"
+  accountLast4  String
+  
+  date          DateTime
+  description   String
+  amount        Decimal  @db.Decimal(20, 8)
+  type          String   // CREDIT, DEBIT
+  
+  // Matching logic
+  matchedSettlementId String?
+  matchConfidence     Float?    // 0.0 - 1.0 (AI confidence)
+  
+  createdAt     DateTime @default(now())
+
+  @@map("bank_feeds")
+  @@index([merchantId, date])
+}
+
+// -------------------------------------------------------------
+// NO-CODE PAYMENT LINKS (Phase 2)
+// -------------------------------------------------------------
+
+model PaymentLink {
+  id          String   @id @default(uuid())
+  merchantId  String
+  merchant    Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  
+  // Core config
+  slug        String   @unique // e.g. "pl_Kj87s" for short URLs
+  amount      Decimal  @db.Decimal(20, 8)
+  currency    String   @default("USD")
+  description String?
+  
+  // Settings
+  active      Boolean  @default(true)
+  reusable    Boolean  @default(true) // true = generic link, false = single invoice
+  expiresAt   DateTime?
+  
+  // Customization
+  redirectUrl String?  // Where to go after payment
+  requirePhone Boolean @default(false)
+  requireAddress Boolean @default(false)
+  
+  // Stats
+  views       Int      @default(0)
+  completed   Int      @default(0)
+  
+  transactions Transaction[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("payment_links")
+  @@index([merchantId])
+  @@index([slug])
+}
+
+// -------------------------------------------------------------
+// RECURRING BILLING
+// -------------------------------------------------------------
+
+model Subscription {
+  id          String   @id @default(uuid())
+  merchantId  String
+  merchant    Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  
+  customerId  String
+  
+  planId      String
+  plan        SubscriptionPlan @relation(fields: [planId], references: [id])
+  
+  status      String   // ACTIVE, PAUSED, CANCELED, PAST_DUE, TRIALING
+  
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  
+  cancelAtPeriodEnd  Boolean @default(false)
+  canceledAt         DateTime?
+  trialEnd           DateTime?
+  
+  pausedAt           DateTime?
+  
+  dunningAttempts    Int @default(0)
+  nextDunningAt      DateTime?
+
+  paymentMethodId    String?
+  vaultCardId       String?
+  
+  metadata           Json?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  invoices    SubscriptionInvoice[]
+
+  @@map("subscriptions")
+  @@index([merchantId, status])
+}
+
+// -------------------------------------------------------------
+// LOGGING & AUDIT
+// -------------------------------------------------------------
+
+model WebhookLog {
+  id          String   @id @default(uuid())
+  merchantId  String
+  merchant    Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  
+  event       String   // payment.success, payment.failed
+  payload     Json
+  
+  // Idempotency to prevent duplicate processing
+  idempotencyKey String @unique
+  
+  responseCode Int
+  responseBody String?
+  
+  attempt     Int      @default(1)
+  success     Boolean
+  
+  createdAt   DateTime @default(now())
+
+  @@map("webhook_logs")
+  @@index([merchantId, event])
+  @@index([idempotencyKey])
+}
+
+
+// -------------------------------------------------------------
+// NEXTAUTH.JS MODELS
+// -------------------------------------------------------------
+
+model User {
+  id            String    @id @default(uuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          String    @default("merchant")
+  
+  accounts      Account[]
+  sessions      Session[]
+  
+  merchantId    String?
+  merchant      Merchant? @relation(fields: [merchantId], references: [id], onDelete: SetNull)
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("users")
+  @@index([merchantId])
+}
+
+model Account {
+  id                String  @id @default(uuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+model PaymentToken {
+  id              String   @id @default(uuid())
+  merchantId      String
+  merchant        Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  
+  // Encrypted block: JSON string containing card details
+  encryptedData   String   @db.Text
+  
+  // Encryption key rotation support
+  keyVersion      Int      @default(1)
+  keyId           String   @default("primary")
+  
+  // Non-sensitive metadata
+  cardLast4       String
+  cardBrand       String
+  bin             String
+  fingerprint     String   // SHA-256 of PAN+Exp for deduplication
+  status          String   @default("ACTIVE") // ACTIVE, DELETED
+  metadata        Json?
+
+  createdAt       DateTime @default(now())
+  expiresAt       DateTime?
+
+  @@map("payment_tokens")
+  @@index([merchantId])
+  @@index([keyVersion])
+}
+// -------------------------------------------------------------
+// ADVANCED RESILIENCE (Complexity 9/10)
+// -------------------------------------------------------------
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  merchantId  String?
+  userId      String?
+  action      String   // e.g. "PSP_DELETE", "ROUTING_UPDATE"
+  resource    String   // e.g. "PSPConnection", "Merchant"
+  resourceId  String?
+  changes     Json     // { old: ..., new: ... }
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@map("audit_logs")
+  @@index([merchantId])
+  @@index([action])
+}
+
+
+
+// -------------------------------------------------------------
+// FINANCIAL ENGINE (WALLET)
+// -------------------------------------------------------------
+
+model WalletLog {
+  id          String   @id @default(uuid())
+  merchantId  String
+  merchant    Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  
+  amount      Decimal  @db.Decimal(20, 8) // Positive for TopUp, Negative for Usage
+  type        String   // TOPUP, USAGE, ADJUSTMENT
+  reference   String?  // Stripe Charge ID or Transaction ID
+  description String?
+  
+  balanceAfter Decimal @db.Decimal(20, 8) // Audit trail of balance
+  
+  createdAt   DateTime @default(now())
+
+  @@map("wallet_logs")
+  @@index([merchantId])
+  @@unique([merchantId, reference]) // Idempotency: prevent duplicate (merchantId, reference) pairs
+}
+
+// -------------------------------------------------------------
+// VISUAL ROUTING RULES (No-Code Routing Editor)
+// -------------------------------------------------------------
+
+model RoutingRule {
+  id          String   @id @default(uuid())
+  merchantId  String
+  merchant    Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  
+  name        String   // User-friendly name
+  description String?
+  priority    Int      @default(0) // Higher = evaluated first
+  
+  // Rule conditions (JSON array)
+  // Example: [{"field": "country", "operator": "eq", "value": "US"}]
+  conditions  Json
+  
+  // Rule actions (JSON array)
+  // Example: [{"type": "route", "pspConnectionId": "..."}]
+  actions     Json
+  
+  enabled     Boolean  @default(true)
+  
+  // A/B Testing support
+  trafficPercentage Int @default(100) // 0-100% of traffic
+  
+  // Stats
+  matchCount  Int      @default(0)
+  lastMatchAt DateTime?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("routing_rules")
+  @@index([merchantId, enabled, priority])
+}
+
+// -------------------------------------------------------------
+// PSP HEALTH MONITORING (Real-time Anomaly Detection)
+// -------------------------------------------------------------
+
+model PSPHealthMetric {
+  id              String   @id @default(uuid())
+  pspConnectionId String
+  
+  // Rolling window metrics
+  windowStart     DateTime
+  windowEnd       DateTime
+  
+  totalRequests   Int      @default(0)
+  successCount    Int      @default(0)
+  failureCount    Int      @default(0)
+  avgLatencyMs    Float    @default(0)
+  
+  // Calculated
+  successRate     Float    @default(0) // 0.0 - 1.0
+  
+  // Alert state
+  status          String   @default("HEALTHY") // HEALTHY, DEGRADED, CRITICAL
+  
+  createdAt       DateTime @default(now())
+
+  @@map("psp_health_metrics")
+  @@index([pspConnectionId, windowStart])
+}
+
+// -------------------------------------------------------------
+// SMART RETRY ENGINE
+// -------------------------------------------------------------
+
+model RetryAttempt {
+  id            String   @id @default(uuid())
+  transactionId String
+  
+  attemptNumber Int
+  pspConnectionId String
+  
+  declineCode   String?
+  declineReason String?
+  
+  success       Boolean
+  latencyMs     Int
+  
+  createdAt     DateTime @default(now())
+
+  @@map("retry_attempts")
+  @@index([transactionId])
+}
+
+// -------------------------------------------------------------
+// NETWORK TOKENIZATION (Visa/Mastercard Tokens)
+// -------------------------------------------------------------
+
+model NetworkToken {
+  id              String   @id @default(uuid())
+  paymentTokenId  String   // Links to PaymentToken
+  
+  network         String   // VISA, MASTERCARD, AMEX
+  tokenNumber     String   // Encrypted network token
+  tokenExpiry     String   // MM/YY format
+  tokenRequestorId String?
+  
+  // Status from network
+  status          String   @default("ACTIVE") // ACTIVE, SUSPENDED, DELETED
+  
+  // Last cryptogram (for transactions)
+  lastCryptogram  String?
+  cryptogramExpiry DateTime?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("network_tokens")
+  @@index([paymentTokenId])
+  @@index([status])
+}
+
+// -------------------------------------------------------------
+// ALERT CONFIGURATION
+// -------------------------------------------------------------
+
+model AlertConfig {
+  id          String   @id @default(uuid())
+  merchantId  String
+  
+  name        String
+  type        String   // PSP_HEALTH, TRANSACTION_VOLUME, FRAUD_RATE
+  
+  // Thresholds
+  warningThreshold  Float?
+  criticalThreshold Float?
+  
+  // Notification channels
+  emailEnabled    Boolean @default(true)
+  slackWebhookUrl String?
+  webhookUrl      String?
+  
+  enabled     Boolean  @default(true)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("alert_configs")
+  @@index([merchantId])
+}
+
+// -------------------------------------------------------------
+// FEATURE 3: VAULTED CARDS (PCI)
+// -------------------------------------------------------------
+
+model VaultedCard {
+  id              String   @id @default(uuid())
+  merchantId      String
+  customerId      String?
+  
+  encryptedPan    String   // AES-256-GCM encrypted
+  encryptedExp    String
+  last4           String
+  brand           String   // visa, mastercard, amex
+  expMonth        String
+  expYear         String
+  cardholderName  String?
+  fingerprint     String   // For deduplication
+  billingAddress  Json?
+  
+  isDeleted       Boolean  @default(false)
+  deletedAt       DateTime?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("vaulted_cards")
+  @@index([merchantId, fingerprint])
+  @@index([merchantId, customerId])
+}
+
+// -------------------------------------------------------------
+// FEATURE 4: PAYOUTS / DISBURSEMENTS
+// -------------------------------------------------------------
+
+model Payout {
+  id            String   @id @default(uuid())
+  merchantId    String
+  recipientId   String
+  
+  amount        Decimal  @db.Decimal(20, 8)
+  currency      String
+  method        String   // BANK_TRANSFER, CARD, WALLET
+  status        String   @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+  
+  reference     String?  // PSP reference
+  description   String?
+  metadata      Json?
+  bankDetails   Json?
+  
+  pspResponse   Json?
+  errorMessage  String?
+  
+  cancelledAt   DateTime?
+  completedAt   DateTime?
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("payouts")
+  @@index([merchantId, status])
+  @@index([reference])
+}
+
+// -------------------------------------------------------------
+// FEATURE 6: SUBSCRIPTION PLANS
+// -------------------------------------------------------------
+
+model SubscriptionPlan {
+  id            String   @id @default(uuid())
+  merchantId    String
+  
+  name        String
+  description   String?
+  amount        Decimal  @db.Decimal(20, 8)
+  currency      String
+  interval      String   // DAY, WEEK, MONTH, YEAR
+  intervalCount Int      @default(1)
+  trialDays     Int      @default(0)
+  
+  isActive      Boolean  @default(true)
+  deletedAt     DateTime?
+  metadata      Json?
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  subscriptions Subscription[]
+
+  @@map("subscription_plans")
+  @@index([merchantId, isActive])
+}
+
+model SubscriptionInvoice {
+  id              String   @id @default(uuid())
+  subscriptionId  String
+  subscription    Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  transactionId   String?
+  
+  amount          Decimal  @db.Decimal(20, 8)
+  currency        String
+  status          String   // PENDING, PAID, FAILED
+  
+  periodStart     DateTime
+  periodEnd       DateTime
+  
+  createdAt       DateTime @default(now())
+
+  @@map("subscription_invoices")
+  @@index([subscriptionId])
+}
+
+// -------------------------------------------------------------
+// FEATURE 2: 3DS LOGS
+// -------------------------------------------------------------
+
+model ThreeDSLog {
+  id            String   @id @default(uuid())
+  transactionId String?
+  merchantId    String
+  
+  amount        Float
+  currency      String
+  action        String   // EXEMPT, CHALLENGE, FRICTIONLESS
+  exemptionType String?
+  riskScore     Float
+  confidence    Float
+  reason        String
+  
+  createdAt     DateTime @default(now())
+
+  @@map("three_ds_logs")
+  @@index([merchantId, action])
+  @@index([transactionId])
+}
+
+// -------------------------------------------------------------
+// FEATURE 7: FRAUD DETECTION LOGS
+// -------------------------------------------------------------
+
+model FraudLog {
+  id              String   @id @default(uuid())
+  merchantId      String
+  transactionId   String?
+  
+  amount          Float
+  currency      String
+  customerEmail   String?
+  customerIp      String?
+  billingCountry  String?
+  
+  score           Float
+  riskLevel       String   // LOW, MEDIUM, HIGH, CRITICAL
+  action          String   // ALLOW, REVIEW, CHALLENGE, BLOCK
+  signals         Json
+  modelVersion    String
+  processingTimeMs Int
+  
+  createdAt       DateTime @default(now())
+
+  @@map("fraud_logs")
+  @@index([merchantId, riskLevel])
+  @@index([customerEmail])
+  @@index([transactionId])
+}
+
+// -------------------------------------------------------------
+// FEATURE 9: A/B TESTING
+// -------------------------------------------------------------
+
+model ABTest {
+  id          String   @id @default(uuid())
+  merchantId  String
+  
+  name        String
+  isActive    Boolean  @default(true)
+  variants    Json     // Array of variant configs
+  startDate   DateTime
+  endDate     DateTime?
+  targetMetric String  // conversion, approval_rate, cost
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("ab_tests")
+  @@index([merchantId, isActive])
+}
+
+model CustomReport {
+  id          String   @id @default(uuid())
+  merchantId  String
+  
+  name        String
+  type        String   // transactions, revenue, psp_performance, custom
+  filters     Json
+  groupBy     Json?
+  metrics     Json
+  schedule    String?  // daily, weekly, monthly
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("custom_reports")
+  @@index([merchantId])
+}
+
+// -------------------------------------------------------------
+// FEATURE 10: CHECKOUT SESSIONS
+// -------------------------------------------------------------
+
+model CheckoutSession {
+  id            String   @id @default(uuid())
+  merchantId    String
+  
+  amount        Decimal  @db.Decimal(20, 8)
+  currency      String
+  status        String   @default("pending") // pending, completed, expired
+  
+  successUrl    String
+  cancelUrl     String
+  expiresAt     DateTime
+  
+  metadata      Json?
+  customerId    String?
+  lineItems     Json?
+  transactionId String?
+  completedAt   DateTime?
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("checkout_sessions")
+  @@index([merchantId, status])
+  @@index([expiresAt])
+}
+
+// -------------------------------------------------------------
+// FEATURE 11: ACCOUNTING WEBHOOKS
+// -------------------------------------------------------------
+
+model AccountingWebhook {
+  id          String   @id @default(uuid())
+  merchantId  String
+  
+  url         String
+  events      Json     // Array of event types
+  isActive    Boolean  @default(true)
+  secret      String
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("accounting_webhooks")
+  @@index([merchantId])
+}
+
+// -------------------------------------------------------------
+// FEATURE 12: DEVELOPER TOOLS
+// -------------------------------------------------------------
+
+model WebhookTestLog {
+  id            String   @id @default(uuid())
+  merchantId    String
+  
+  url           String
+  event         String
+  payload       Json
+  responseStatus Int
+  responseBody  String?
+  responseTime  Int
+  
+  createdAt     DateTime @default(now())
+
+  @@map("webhook_test_logs")
+  @@index([merchantId])
+}
+
+model APILog {
+  id            String   @id @default(uuid())
+  merchantId    String?
+  
+  level         String   // info, warn, error
+  method        String
+  path          String
+  statusCode    Int
+  duration      Int
+  message       String?
+  
+  requestHeaders Json?
+  requestBody   Json?
+  responseBody  Json?
+  
+  createdAt     DateTime @default(now())
+
+  @@map("api_logs")
+  @@index([merchantId, createdAt])
+  @@index([path, statusCode])
+}

@@ -1,0 +1,19 @@
+{
+    "name": "aetherpay-monorepo",
+    "version": "1.0.0",
+    "description": "AetherPay - Enterprise Payment Orchestration",
+    "private": true,
+    "scripts": {
+        "init-platform": "node scripts/start-safe.js",
+        "dev:backend": "cd payment-orchestrator/backend && npm run dev",
+        "dev:frontend": "cd aetherpay-web && npm run dev"
+    },
+    "workspaces": [
+        "payment-orchestrator/backend",
+        "aetherpay-web",
+        "packages/*"
+    ],
+    "dependencies": {
+        "@prisma/client": "^5.22.0"
+    }
+}

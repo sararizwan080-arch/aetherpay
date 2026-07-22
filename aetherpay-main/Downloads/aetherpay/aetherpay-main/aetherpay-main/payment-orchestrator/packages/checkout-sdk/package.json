@@ -1,0 +1,47 @@
+{
+    "name": "@aetherpay/checkout-sdk",
+    "version": "1.0.0",
+    "description": "AetherPay Drop-in Checkout SDK - Universal Payment UI",
+    "main": "dist/index.js",
+    "module": "dist/index.esm.js",
+    "types": "dist/index.d.ts",
+    "files": [
+        "dist",
+        "src"
+    ],
+    "scripts": {
+        "build": "rollup -c",
+        "dev": "rollup -c -w",
+        "test": "jest",
+        "prepublishOnly": "npm run build"
+    },
+    "keywords": [
+        "payment",
+        "checkout",
+        "aetherpay",
+        "payments",
+        "sdk"
+    ],
+    "author": "AetherPay",
+    "license": "MIT",
+    "devDependencies": {
+        "@rollup/plugin-commonjs": "^25.0.0",
+        "@rollup/plugin-node-resolve": "^15.0.0",
+        "@rollup/plugin-typescript": "^11.0.0",
+        "rollup": "^4.0.0",
+        "rollup-plugin-postcss": "^4.0.0",
+        "typescript": "^5.0.0"
+    },
+    "peerDependencies": {
+        "react": ">=17.0.0",
+        "react-dom": ">=17.0.0"
+    },
+    "peerDependenciesMeta": {
+        "react": {
+            "optional": true
+        },
+        "react-dom": {
+            "optional": true
+        }
+    }
+}

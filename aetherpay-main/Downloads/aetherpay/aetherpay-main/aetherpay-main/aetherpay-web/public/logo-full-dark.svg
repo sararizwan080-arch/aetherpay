@@ -1,0 +1,28 @@
+<svg width="200" height="40" viewBox="0 0 200 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="logoPrimaryDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="logoAccentDark" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Mini symbol -->
+  <g transform="translate(20, 20) scale(0.35)">
+    <path d="M-95 -60 Q-60 -60, -30 0 Q0 60, 0 80" 
+          stroke="url(#logoPrimaryDark)" stroke-width="28" stroke-linecap="round" fill="none"/>
+    <path d="M0 -100 L0 80" 
+          stroke="url(#logoPrimaryDark)" stroke-width="32" stroke-linecap="round" fill="none"/>
+    <path d="M95 -60 Q60 -60, 30 0 Q0 60, 0 80" 
+          stroke="url(#logoPrimaryDark)" stroke-width="28" stroke-linecap="round" fill="none"/>
+    <circle cx="0" cy="80" r="24" fill="url(#logoAccentDark)"/>
+  </g>
+  
+  <!-- Wordmark for light backgrounds -->
+  <text x="55" y="27" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#0F172A">
+    Aether<tspan fill="url(#logoAccentDark)">Pay</tspan>
+  </text>
+</svg>

@@ -1,0 +1,20 @@
+{
+    "name": "@aetherpay/checkout",
+    "version": "1.0.0",
+    "description": "The AetherPay Checkout SDK for seamless payment integration.",
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "scripts": {
+        "build": "tsc",
+        "dev": "tsc -w"
+    },
+    "keywords": [
+        "payment",
+        "orchestration",
+        "checkout",
+        "aetherpay"
+    ],
+    "author": "AetherPay Inc.",
+    "license": "MIT",
+    "dependencies": {}
+}

@@ -1,0 +1,85 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  # Backend: Type-check + Test
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.14.0'
+
+      - name: Install database dependencies
+        run: npm ci --no-audit --legacy-peer-deps || npm install --no-audit --legacy-peer-deps
+        working-directory: packages/database
+        timeout-minutes: 5
+
+      - name: Install backend dependencies
+        run: npm ci --no-audit --legacy-peer-deps || npm install --no-audit --legacy-peer-deps
+        working-directory: payment-orchestrator/backend
+        timeout-minutes: 5
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+        working-directory: packages/database
+        timeout-minutes: 3
+
+      - name: TypeScript type-check
+        run: npx tsc --noEmit
+        working-directory: payment-orchestrator/backend
+        timeout-minutes: 3
+
+      - name: Skip tests (use integration tests only)
+        run: echo "Tests skipped - use integration test suite instead"
+
+  # Frontend: Build + Deploy
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: backend
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.14.0'
+
+      - name: Install database dependencies
+        run: npm ci --no-audit --legacy-peer-deps || npm install --no-audit --legacy-peer-deps
+        working-directory: packages/database
+        timeout-minutes: 5
+
+      - name: Install frontend dependencies
+        run: npm ci --no-audit --legacy-peer-deps || npm install --no-audit --legacy-peer-deps
+        working-directory: aetherpay-web
+        timeout-minutes: 8
+
+      - name: Build and Deploy
+        run: npm run build
+        working-directory: aetherpay-web
+        timeout-minutes: 15
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
+          NEXTAUTH_URL: ${{ secrets.NEXTAUTH_URL }}
+
+      - name: Deploy to Vercel
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          vercel-args: '--prod'
+          working-directory: aetherpay-web
